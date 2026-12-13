@@ -28,5 +28,17 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
+    - name: Setup Maven Central Mirror
+      run: |
+        mkdir -p ~/.gradle/init.d
+        cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+        allprojects {
+            repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                mavenCentral()
+            }
+        }
+        EOF
+
     - name: Build with Gradle Wrapper
       run: ./gradlew build
