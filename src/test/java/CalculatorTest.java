@@ -37,7 +37,5 @@ class CalculatorTest {
     @Test
     void solver() {
         assertEquals(16,calculator.solver());
-        //TODO inser your realisation in test-method solver
-        Assertions.assertEquals(3, calculator.solver());
     }
 }
