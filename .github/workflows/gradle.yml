@@ -28,7 +28,7 @@ jobs:
           - java-version: '11'
             distribution: 'temurin'
           - java-version: '13'
-            distribution: 'adopt'
+            distribution: 'zulu'
           - java-version: '17'
             distribution: 'temurin'
 
