@@ -5,30 +5,53 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  schedule:
+    # Задание 2: Каждую среду в 12:30 UTC и каждую пятницу в 22:00 UTC
+    - cron: '30 12 * * 3'
+    - cron: '0 22 * * 5'
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Задание 3: Запуск на разных ОС
+    runs-on: ${{ matrix.os }}
+    
+    strategy:
+      fail-fast: false # Если один упадет, остальные продолжат работу
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        java-version: [ '11', '13', '17' ]
+        include:
+          # Для Java 13 используем дистрибутив adopt, для остальных temurin
+          - java-version: '11'
+            distribution: 'temurin'
+          - java-version: '13'
+            distribution: 'adopt'
+          - java-version: '17'
+            distribution: 'temurin'
 
     steps:
     - uses: actions/checkout@v4
 
-    - name: Set up JDK 17
+    - name: Set up JDK ${{ matrix.java-version }}
       uses: actions/setup-java@v4
       with:
-        java-version: '17'
-        distribution: 'temurin'
+        java-version: ${{ matrix.java-version }}
+        distribution: ${{ matrix.distribution }}
 
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4
 
+    # Даем права на запуск (в Windows этот шаг может ругнуться, поэтому добавим условие)
     - name: Grant execute permission for gradlew
+      if: runner.os != 'Windows'
       run: chmod +x gradlew
 
+    # Зеркало Maven (только для Linux и macOS, так как в Windows другой путь к папке)
     - name: Setup Maven Central Mirror
+      if: runner.os != 'Windows'
       run: |
         mkdir -p ~/.gradle/init.d
         cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
